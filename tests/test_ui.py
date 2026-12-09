@@ -270,6 +270,15 @@ def test_dollar_signs_in_the_preview_are_not_rendered_as_math(env: Env) -> None:
     assert any(r"700 \$ and 900 \$" in m.value for m in at.markdown)
 
 
+def test_raw_markdown_is_offered_for_copying(env: Env) -> None:
+    env.llm = lambda p: body_text(p)
+    at = _upload(env.app(), "geld.md", b"# Titel\n\nCost 700 $ today.\n")
+    at.selectbox(key="target").set_value("de")
+    at = _translate(at.run())
+    raw = [c for c in at.code if c.language == "markdown"]
+    assert [c.value.strip() for c in raw] == ["# Titel\n\nCost 700 $ today."]
+
+
 def body_text(prompt: str) -> str:
     return prompt.split(BODY_MARKER, 1)[1]
 

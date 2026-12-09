@@ -372,6 +372,9 @@ def _show_result(cfg: Config, result: JobResult, lang: str) -> None:
         )
     with st.container(height=_PREVIEW_HEIGHT, border=True):
         st.markdown(preview_markdown(result))
+    # Copying rendered text from the preview is lossy; st.code's copy icon gives the source.
+    with st.expander(t("raw_markdown", lang)):
+        st.code(result.md.decode("utf-8"), language="markdown", wrap_lines=True)
     _term_report(cfg, result, lang)
 
 

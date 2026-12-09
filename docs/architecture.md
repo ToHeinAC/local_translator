@@ -181,7 +181,9 @@ The gate itself is defined once, in `.pre-commit-config.yaml`. The Stop hook and
   passages still mixed after the review (`pipeline.mixed_excerpts`) are listed above the
   downloads and marked ⚠️ in the preview (`pipeline.preview_markdown`, only
   for rebuilt documents; DOCX failures index text groups). The preview escapes `$` so Streamlit
-  does not render amounts as LaTeX; the downloads are unaffected.
+  does not render amounts as LaTeX; the downloads are unaffected. Below the preview an expander
+  shows the Markdown download as source (`st.code`), whose copy icon gives clean text where
+  copying the rendered preview is lossy.
 - **Ollama calls:** chat requests use `keep_alive="30m"`, so a long job does not reload the
   model. The UI caches the installed-model list (30 s) and the VRAM list (10 s), because every
   click reruns the script.
@@ -207,7 +209,8 @@ The gate itself is defined once, in `.pre-commit-config.yaml`. The Stop hook and
   per-user table. User colors come from the full log in order of first appearance, so a period
   change never repaints a user; beyond eight users the rest fold into "Andere".
 - **Admin options:** show loaded models with their VRAM (Ollama `ps`) and "VRAM leeren"
-  (`keep_alive=0`). Unlike the summarizer there is no GPU pinning.
+  (`keep_alive=0`). Unlike the summarizer there is no GPU pinning: `qwen4:35b-a3b` (36 GB) does
+  not fit one 24 GB card, so its placement is left to the shared Ollama daemon.
 
 ## Ollama adapter (`models.py`, `llm_ollama.py`, `benchmark.py`)
 

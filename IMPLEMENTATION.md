@@ -100,3 +100,5 @@ One row per PRD milestone. Status: `planned`, `in progress`, `done`.
   translation retranslates affected units and reports what is still mixed (see
   docs/architecture.md). Tested with fake models only; not yet measured on a real model. Not in
   the PRD yet: adding it to FR-10/M3 needs the user's approval.
+- `qwen4:35b-a3b` ("Genau") is in the registry (segment size 3,000, like `gemma4:e4b`) but has not
+  been run or benchmarked in this app yet.

@@ -23,6 +23,7 @@ class ModelStatus:
 MODELS = (
     ModelInfo("fast", "gemma4:e2b", "Schnell", 3, 1, 1500),
     ModelInfo("standard", "gemma4:e4b", "Standard", 2, 2, 3000),
+    ModelInfo("accurate", "qwen4:35b-a3b", "Genau", 1, 3, 3000),
 )
 DEFAULT_TAG = "gemma4:e2b"
 

@@ -1,10 +1,11 @@
 from app.models import DEFAULT_TAG, MODELS, annotate, resolve_default
 
 
-def test_registry_has_exactly_the_two_models_with_fast_default() -> None:
-    assert [(m.key, m.tag) for m in MODELS] == [
-        ("fast", "gemma4:e2b"),
-        ("standard", "gemma4:e4b"),
+def test_registry_has_exactly_the_three_models_with_fast_default() -> None:
+    assert [(m.key, m.tag, m.label) for m in MODELS] == [
+        ("fast", "gemma4:e2b", "Schnell"),
+        ("standard", "gemma4:e4b", "Standard"),
+        ("accurate", "qwen4:35b-a3b", "Genau"),
     ]
     assert DEFAULT_TAG == "gemma4:e2b"
 
@@ -24,14 +25,14 @@ def test_invalid_default_falls_back_with_warning() -> None:
 
 def test_annotate_marks_missing_models_with_pull_hint() -> None:
     statuses = annotate({"gemma4:e4b", "other:1b"})
-    assert [s.installed for s in statuses] == [False, True]
+    assert [s.installed for s in statuses] == [False, True, False]
     assert statuses[0].pull_hint == "ollama pull gemma4:e2b"
     assert statuses[1].pull_hint == ""
 
 
 def test_annotate_ignores_tag_case() -> None:
-    statuses = annotate({"GEMMA4:E2B", "Gemma4:E4b"})
-    assert [s.installed for s in statuses] == [True, True]
+    statuses = annotate({"GEMMA4:E2B", "Gemma4:E4b", "QWEN4:35B-A3B"})
+    assert [s.installed for s in statuses] == [True, True, True]
 
 
 def test_every_model_has_a_segment_size() -> None:

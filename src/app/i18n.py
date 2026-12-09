@@ -167,6 +167,7 @@ STRINGS: dict[str, dict[str, str]] = {
     "download_docx": {"de": "Word (.docx)", "en": "Word (.docx)"},
     "download_pdf": {"de": "PDF (.pdf)", "en": "PDF (.pdf)"},
     "term_report": {"de": "Terminologiebericht", "en": "Term report"},
+    "raw_markdown": {"de": "Markdown-Quelltext (kopieren)", "en": "Raw markdown (copy)"},
     "term_counts": {
         "de": "Glossartreffer: **{hits}**, davon eingehalten: **{enforced}**",
         "en": "Glossary hits: **{hits}**, enforced: **{enforced}**",

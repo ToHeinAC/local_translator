@@ -77,7 +77,7 @@ identifies as the target language is copied unchanged (e.g. English quotes in a 
 Shorter paragraphs are always translated, because detection is unreliable for them.
 
 **FR-7 Model selection.** A dropdown with a fixed registry (§5.3): `gemma4:e2b` (fast,
-default), `gemma4:e4b` (standard). The app checks `/api/tags` and marks
+default), `gemma4:e4b` (standard), `qwen4:35b-a3b` (accurate). The app checks `/api/tags` and marks
 missing models with the hint `ollama pull <tag>`. Thinking/reasoning output is disabled for all
 models.
 
@@ -192,6 +192,7 @@ number of blocks, the same kinds, heading levels, list depths and table shapes a
 |---|---|---|---|---|---|
 | fast | `gemma4:e2b` | Schnell | ★★★ | ★☆☆ | yes |
 | standard | `gemma4:e4b` | Standard | ★★☆ | ★★☆ | |
+| accurate | `qwen4:35b-a3b` | Genau | ★☆☆ | ★★★ | |
 
 `DEFAULT_MODEL` in `.env` can override the default; it must be one of the registry tags.
 
@@ -360,7 +361,7 @@ Each milestone ends with the full gate green and becomes one phase row in IMPLEM
 ### M5 — Ollama adapter and model registry
 - **Deliverable:** `llm_ollama.py`, `models.py`.
 - **Acceptance criteria:**
-  - The registry contains exactly the two models from §5.3, with `gemma4:e2b` as the default.
+  - The registry contains exactly the three models from §5.3, with `gemma4:e2b` as the default.
     An invalid `DEFAULT_MODEL` falls back to it with a warning.
   - Requests carry `think=False`, `temperature=0.1`, `num_ctx=8192` and a timeout of
     `LLM_TIMEOUT_S` (tested against a stub client, no network).
