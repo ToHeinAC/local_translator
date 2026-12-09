@@ -64,6 +64,7 @@ One row per PRD milestone. Status: `planned`, `in progress`, `done`.
 | `src/app/theme.py` | FOREST palette and CSS, copied from the summarizer (M8). |
 | `src/app/ui.py` | Streamlit entry point: widgets wired to the pipeline (M8). |
 | `tunnel.sh` | Starts the app and a Cloudflare quick tunnel on port 8560 (copied from the summarizer). |
+| `.claude/skills/restart-app/` | Restarts the app on port 8560 and keeps a live quick-tunnel URL (copied from the summarizer). |
 | `.streamlit/config.toml` | Port 8560, `baseUrlPath=trns`, XSRF, theme, no usage stats. |
 | `src/app/core.py` | Example of pure logic (`slugify`). Replace it with your own. |
 | `tests/conftest.py` | Shared fixtures; blocks network access in all tests. |

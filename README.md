@@ -24,6 +24,17 @@ Requirements: [uv](https://docs.astral.sh/uv/) and git. uv installs Python itsel
 2. Pull the models you need, e.g. `ollama pull gemma4:e2b`.
 3. `uv run streamlit run src/app/ui.py`, then open <http://localhost:8560/trns/>.
 
+### Restart (pick up code changes)
+
+```bash
+bash .claude/skills/restart-app/scripts/restart_app.sh
+```
+
+SIGTERMs the running app on port 8560 and relaunches it detached
+(`setsid nohup`, headless, log in `/tmp/translator-app.log`). Safe to run whether
+or not the app is up. If a Cloudflare quick tunnel is live, its URL is kept.
+In Claude Code, the `restart-app` skill runs the same script.
+
 ## Layout
 
 ```
