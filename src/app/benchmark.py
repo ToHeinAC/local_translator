@@ -166,7 +166,8 @@ def main(argv: list[str]) -> None:  # pragma: no cover - needs a live Ollama hos
     for tag in (t for t in args.models if t.lower() in have):
         unload_all(client)
         print(f"running {tag} ...", file=sys.stderr, flush=True)
-        llm = make_llm(client, tag, host)
+        think = next((m.think for m in MODELS if m.tag == tag), "low")
+        llm = make_llm(client, tag, host, think)
         results.append(run_benchmark(tag, llm, doc, glossary, segment_chars=args.segment_chars))
         if args.out:
             stem = Path(args.file or "fixture").stem

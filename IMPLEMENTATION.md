@@ -43,7 +43,7 @@ One row per PRD milestone. Status: `planned`, `in progress`, `done`.
 | `src/app/prompt.py` | English prompt builder (M3). |
 | `src/app/translate.py` | `translate_document` with injected `llm`, retries, language review, progress, cancel (M3). |
 | `src/app/models.py` | Model registry, default resolution, availability marks (M5). |
-| `src/app/llm_ollama.py` | Ollama adapter: chat (`think=False`), tags, unload, typed unreachable error (M5). |
+| `src/app/llm_ollama.py` | Ollama adapter: chat (`think` level per model), tags, unload, typed unreachable error (M5). |
 | `src/app/benchmark.py` | Benchmark runner (`python -m app.benchmark`): synthetic fixture or `--file`, optional `--glossary`, `--out` for the translations. |
 | `src/app/inline.py` | Markdown inline text to formatted runs (shared by the writers, M6). |
 | `src/app/writers.py` | Output entry point: `write_md`, file names, MIME types; re-exports the writers (M6). |
@@ -101,5 +101,10 @@ One row per PRD milestone. Status: `planned`, `in progress`, `done`.
   translation retranslates affected units and reports what is still mixed (see
   docs/architecture.md). Tested with fake models only; not yet measured on a real model. Not in
   the PRD yet: adding it to FR-10/M3 needs the user's approval.
+- Thinking (2026-12-21, user request): every model now thinks at `think="low"`;
+  `muse-glimmer-1.5:30b` ("Sehr genau", segment size 3,000) thinks at `"xhigh"`, its own
+  default level. PRD §5.3/FR (`think=False`, three models) needs the user's approval to change.
+  Not measured yet: speed and quality with thinking on, and whether `gemma4:e2b` still fits
+  the timeouts (for Gemma 4, "low" just switches thinking on).
 - `qwen4:35b-a3b` ("Genau") is in the registry (segment size 3,000, like `gemma4:e4b`) but has not
   been run or benchmarked in this app yet.

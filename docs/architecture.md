@@ -214,8 +214,11 @@ The gate itself is defined once, in `.pre-commit-config.yaml`. The Stop hook and
 
 ## Ollama adapter (`models.py`, `llm_ollama.py`, `benchmark.py`)
 
-- `make_llm(client, model, host)` returns the `llm(prompt) -> str` that `translate_document`
-  expects. One `ResponseError` or `ConnectionError` is retried once; a second `ConnectionError`
+- `make_llm(client, model, host, think="low")` returns the `llm(prompt) -> str` that
+  `translate_document` expects. `think` is the Ollama thinking level from the registry
+  (`ModelInfo.think`): `"low"` by default, `"xhigh"` for `muse-glimmer-1.5:30b` ("Sehr genau").
+  Ollama returns the reasoning separately, so the answer content stays clean; the benchmark
+  uses the registry level too (`"low"` for tags outside it). One `ResponseError` or `ConnectionError` is retried once; a second `ConnectionError`
   raises `OllamaUnavailableError(host)`. HTTP timeouts become the builtin `TimeoutError`.
 - `OllamaUnavailableError` derives from `FatalLlmError` (defined in `translate.py`), which aborts
   the whole job instead of marking one segment failed (NFR-7).

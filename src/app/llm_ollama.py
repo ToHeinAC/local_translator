@@ -34,11 +34,11 @@ def make_client(host: str, timeout_s: float) -> OllamaClient:
     return cast(OllamaClient, Client(host=host, timeout=timeout_s))
 
 
-def make_llm(client: OllamaClient, model: str, host: str) -> Llm:
-    """An ``llm(prompt) -> str`` for ``translate_document``; no thinking, low temperature."""
+def make_llm(client: OllamaClient, model: str, host: str, think: bool | str = "low") -> Llm:
+    """An ``llm(prompt) -> str`` for ``translate_document``; low temperature, ``think`` level."""
 
     def llm(prompt: str) -> str:
-        return _chat(client, model, host, prompt)
+        return _chat(client, model, host, prompt, think)
 
     return llm
 
@@ -51,14 +51,14 @@ def _messages(prompt: str) -> list[dict[str, str]]:
     return [{"role": "system", "content": system}, {"role": "user", "content": user}]
 
 
-def _chat(client: OllamaClient, model: str, host: str, prompt: str) -> str:
+def _chat(client: OllamaClient, model: str, host: str, prompt: str, think: bool | str) -> str:
     """One request; a server or connection error is retried once (e.g. model evicted)."""
     for attempt in (1, 2):
         try:
             resp = client.chat(
                 model=model,
                 messages=_messages(prompt),
-                think=False,
+                think=think,
                 options={"temperature": TEMPERATURE, "num_ctx": NUM_CTX},
                 keep_alive=KEEP_ALIVE,
             )

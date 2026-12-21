@@ -47,7 +47,7 @@ class Env:
         client = SimpleNamespace(ps=lambda: SimpleNamespace(models=[]))
         mp.setattr(llm_ollama, "make_client", lambda _h, _t: client)
         mp.setattr(llm_ollama, "installed_tags", lambda _c, _h: self.installed)
-        mp.setattr(llm_ollama, "make_llm", lambda _c, _m, _h: lambda p: self.llm(p))
+        mp.setattr(llm_ollama, "make_llm", lambda _c, _m, _h, think="low": lambda p: self.llm(p))
 
     def app(self, user: str | None = "T. Hein") -> AppTest:
         at = AppTest.from_file(str(UI), default_timeout=30)

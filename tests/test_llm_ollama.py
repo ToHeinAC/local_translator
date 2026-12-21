@@ -51,9 +51,15 @@ def test_request_parameters_and_content() -> None:
     (call,) = client.chat_calls
     assert call["model"] == "gemma4:e4b"
     assert call["messages"] == [{"role": "user", "content": "prompt"}]
-    assert call["think"] is False
+    assert call["think"] == "low"  # default thinking level
     assert call["options"] == {"temperature": 0.1, "num_ctx": 8192}
     assert call["keep_alive"] == "30m"  # no reload between segments of a long job
+
+
+def test_think_level_is_passed_to_ollama() -> None:
+    client = StubClient(["[[1]] Hallo"])
+    make_llm(client, "muse-glimmer-1.5:30b", HOST, think="xhigh")("prompt")
+    assert client.chat_calls[0]["think"] == "xhigh"
 
 
 def test_make_client_passes_host_and_timeout(monkeypatch: pytest.MonkeyPatch) -> None:

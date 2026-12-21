@@ -272,7 +272,7 @@ def _glossary_summary(result: GlossaryResult, source: str, target: str, lang: st
 def _start(cfg: Config, upload: Any, status: ModelStatus, glossary: Glossary) -> None:
     for name in ("result", "job_error"):
         _state().pop(name, None)
-    llm = llm_ollama.make_llm(_client(cfg), status.info.tag, cfg.host)
+    llm = llm_ollama.make_llm(_client(cfg), status.info.tag, cfg.host, status.info.think)
     name, data, user = upload.name, upload.getvalue(), _state()["user"]
 
     def work(progress: Progress, cancel: Any) -> JobResult:

@@ -11,6 +11,7 @@ class ModelInfo:
     speed: int  # 1-3 stars
     quality: int  # 1-3 stars
     segment_chars: int  # characters per request; smaller for small models (fewer format errors)
+    think: bool | str = "low"  # Ollama ``think`` level; False turns thinking off
 
 
 @dataclass(frozen=True)
@@ -24,6 +25,7 @@ MODELS = (
     ModelInfo("fast", "gemma4:e2b", "Schnell", 3, 1, 1500),
     ModelInfo("standard", "gemma4:e4b", "Standard", 2, 2, 3000),
     ModelInfo("accurate", "qwen4:35b-a3b", "Genau", 1, 3, 3000),
+    ModelInfo("very_accurate", "muse-glimmer-1.5:30b", "Sehr genau", 1, 3, 3000, think="xhigh"),
 )
 DEFAULT_TAG = "gemma4:e2b"
 
