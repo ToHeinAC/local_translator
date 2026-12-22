@@ -143,3 +143,14 @@ def test_passages_with_source_text_left_after_review_are_reported_and_marked() -
     rows = list(csv.reader(io.StringIO(report_csv(result).decode("utf-8-sig"))))
     assert ["language", MIXED[:80], "", ""] in rows
     assert f"⚠️ {MIXED}" in preview_markdown(result)
+
+
+def test_inspect_upload_measures_the_text_for_the_upload_check() -> None:
+    from app.pipeline import request_count
+
+    info = inspect_upload("a.txt", ((GERMAN + "\n\n") * 100).encode())
+    assert info.chars == len(GERMAN) * 100
+    assert info.scanned_pages == 0
+    assert info.document is not None
+    assert request_count(info.document, 3000) == 3  # 100 short paragraphs packed per 3000 chars
+    assert inspect_upload("a.txt", b"   ").document is None

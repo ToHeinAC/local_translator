@@ -6,6 +6,7 @@ import signal
 import threading
 import tomllib
 from collections.abc import Callable
+from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -477,3 +478,26 @@ def test_theme_css_has_every_palette_color_filled_in() -> None:
     css = theme.build_css()
     assert "{t[" not in css
     assert f"color: {theme.FOREST['text']} !important" in css
+
+
+def test_upload_check_says_a_translation_is_possible(env: Env) -> None:
+    at = _upload(env.app())
+    assert any("Übersetzung möglich" in s.value and "1 Anfrage" in s.value for s in at.success)
+    assert not at.button(key="start_btn").disabled
+
+
+def test_upload_check_warns_about_pages_without_text(env: Env, monkeypatch: Any) -> None:
+    from app import pipeline
+
+    real = pipeline.inspect_upload
+    monkeypatch.setattr(
+        pipeline, "inspect_upload", lambda n, d: replace(real(n, d), scanned_pages=2)
+    )
+    at = _upload(env.app())
+    assert any("2 Seite(n)" in w.value and "nicht übersetzt" in w.value for w in at.warning)
+    assert not at.button(key="start_btn").disabled
+
+
+def test_upload_check_says_when_a_translation_is_not_possible(env: Env) -> None:
+    at = _upload(env.app(), "leer.txt", b"   ")
+    assert any("Übersetzung nicht möglich" in e.value for e in at.error)

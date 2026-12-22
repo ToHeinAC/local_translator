@@ -33,6 +33,7 @@ from app.pipeline import (
     mixed_excerpts,
     preview_markdown,
     report_csv,
+    request_count,
     run_job,
 )
 from app.prompt import SUPPORTED_LANGUAGES
@@ -235,7 +236,7 @@ def _inspect(upload: Any, cfg: Config, lang: str) -> tuple[str, UploadInfo | Non
         _state()["info"] = inspect_upload(upload.name, upload.getvalue())
     info: UploadInfo = _state()["info"]
     if info.error:
-        st.error(t("read_error", lang, error=info.error))
+        st.error(t("check_impossible", lang, error=info.error))
         return key, None
     return key, info
 
@@ -476,6 +477,7 @@ def _upload_flow(
     )
     with gloss_col:
         glossary = _glossary(gloss_upload, source, target, lang)
+    _upload_check(info, status, cfg, lang)
     if source == target:
         st.error(t("same_language", lang))
     reason = _block_reason(source == target, glossary is None, status.installed, lang)
@@ -487,6 +489,21 @@ def _upload_flow(
     if clicked and glossary is not None:
         _start(cfg, upload, status, glossary)
         st.rerun()
+
+
+def _upload_check(info: UploadInfo, status: ModelStatus, cfg: Config, lang: str) -> None:
+    """Say whether the chosen model can translate the upload (no LLM call)."""
+    if info.document is None:
+        return
+    size = cfg.segment_chars or status.info.segment_chars
+    requests = request_count(info.document, size)
+    chars = f"{info.chars:,}".replace(",", "." if lang == "de" else ",")
+    model = f"{status.info.label} ({status.info.tag})"
+    args = {"chars": chars, "n": requests, "model": model}
+    if info.scanned_pages:
+        st.warning(t("check_partial", lang, pages=info.scanned_pages, **args))
+    else:
+        st.success(t("check_ok", lang, **args))
 
 
 def _block_reason(same: bool, bad_glossary: bool, installed: bool, lang: str) -> str:

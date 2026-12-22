@@ -80,3 +80,12 @@ def test_pdf_over_page_limit_is_rejected_with_limit_in_message() -> None:
     pages = [[("Text", 700, 10, False)] for _ in range(201)]
     with pytest.raises(DocumentReadError, match="200"):
         read_document("b.pdf", _pdf(pages, chrome=False))
+
+
+def test_pages_without_text_layer_are_counted() -> None:
+    from app.pdf_reader import read_pdf_counted
+
+    pages = [[("Ein ganzer Satz.", 700, 10, False)], [], [("Noch ein Satz.", 700, 10, False)]]
+    blocks, scanned = read_pdf_counted(_pdf(pages, chrome=False))
+    assert scanned == 1
+    assert len(blocks) == 2

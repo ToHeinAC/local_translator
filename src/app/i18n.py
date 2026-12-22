@@ -120,7 +120,22 @@ STRINGS: dict[str, dict[str, str]] = {
         "de": "Die Datei ist größer als {mb} MB.",
         "en": "The file is larger than {mb} MB.",
     },
-    "read_error": {"de": "Datei nicht lesbar: {error}", "en": "Cannot read file: {error}"},
+    "check_impossible": {
+        "de": "Übersetzung nicht möglich. Datei nicht lesbar: {error}",
+        "en": "Translation not possible. Cannot read file: {error}",
+    },
+    "check_ok": {
+        "de": "Übersetzung möglich: {chars} Zeichen, höchstens {n} Anfrage(n) mit {model}.",
+        "en": "Translation possible: {chars} characters, at most {n} request(s) with {model}.",
+    },
+    "check_partial": {
+        "de": "Übersetzung möglich, aber unvollständig: {pages} Seite(n) ohne Textebene "
+        "(gescannt) werden nicht übersetzt. Übrig: {chars} Zeichen, höchstens {n} "
+        "Anfrage(n) mit {model}.",
+        "en": "Translation possible, but incomplete: {pages} page(s) without a text layer "
+        "(scanned) are not translated. Remaining: {chars} characters, at most {n} "
+        "request(s) with {model}.",
+    },
     "reason_busy": {"de": "Eine Übersetzung läuft bereits.", "en": "A translation is running."},
     "reason_model": {
         "de": "Das gewählte Modell ist nicht installiert (siehe Hinweis oben).",

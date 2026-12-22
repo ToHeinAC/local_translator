@@ -10,8 +10,10 @@ from app.document import Document, DocumentReadError, EmptyDocumentError, write_
 from app.docx_inplace import translate_docx
 from app.glossary import Glossary
 from app.lang import detect_language
+from app.pdf_reader import read_pdf_counted
 from app.readers import read_document
 from app.run_tags import strip_tags
+from app.segment import pack, plan_units
 from app.translate import Llm, Progress, TranslationResult, translate_document
 from app.writers import write_docx, write_md, write_pdf
 
@@ -47,16 +49,31 @@ class JobResult:
 class UploadInfo:
     language: str | None  # detected source language, if supported
     error: str  # user-facing message, empty if the file is readable
+    document: Document | None = None  # the blocks read, for the upload check
+    chars: int = 0  # characters of translatable text
+    scanned_pages: int = 0  # PDF pages without a text layer: they are not translated
 
 
 def inspect_upload(name: str, data: bytes) -> UploadInfo:
     """Read the file once to detect its language and surface read errors before the job."""
     try:
-        doc = read_document(name, data)
+        if Path(name).suffix.lower() == ".pdf":
+            doc, scanned = read_pdf_counted(data)
+        else:
+            doc, scanned = read_document(name, data), 0
     except (DocumentReadError, EmptyDocumentError) as exc:
         return UploadInfo(None, str(exc))
     text = " ".join(b.text for b in doc if b.text)
-    return UploadInfo(detect_language(text), "")
+    chars = sum(len(u.text) for u in plan_units(doc, len(text) + 1))
+    return UploadInfo(detect_language(text), "", doc, chars, scanned)
+
+
+def request_count(doc: Document, segment_chars: int) -> int:
+    """LLM requests a translation of ``doc`` needs, before retries (upload check).
+
+    Text already in the target language is counted too, so this is an upper bound.
+    """
+    return len(pack(plan_units(doc, segment_chars), segment_chars))
 
 
 def run_job(

@@ -184,6 +184,13 @@ The gate itself is defined once, in `.pre-commit-config.yaml`. The Stop hook and
   does not render amounts as LaTeX; the downloads are unaffected. Below the preview an expander
   shows the Markdown download as source (`st.code`), whose copy icon gives clean text where
   copying the rendered preview is lossy.
+- **Upload check:** right after upload, `inspect_upload` (one read, cached per upload) also
+  returns the blocks, the translatable characters and, for a PDF, the pages without a text
+  layer (`pdf_reader.read_pdf_counted`). The UI shows green "Übersetzung möglich" with
+  `request_count` (segments for the model's size; an upper bound, text already in the target
+  language is counted), yellow "möglich, aber unvollständig" when pages have no text layer
+  (they are skipped, not translated), and red "nicht möglich" for read errors. No LLM call;
+  for the 184-page StrlSchV the read takes ~12 s, the count < 0.1 s.
 - **Ollama calls:** chat requests use `keep_alive="30m"`, so a long job does not reload the
   model. The UI caches the installed-model list (30 s) and the VRAM list (10 s), because every
   click reruns the script.

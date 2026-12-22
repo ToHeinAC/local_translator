@@ -29,18 +29,24 @@ class _Line:
 
 def read_pdf(data: bytes) -> Document:
     """Read a text-layer PDF into blocks; raises ``DocumentReadError`` for unusable files."""
+    return read_pdf_counted(data)[0]
+
+
+def read_pdf_counted(data: bytes) -> tuple[Document, int]:
+    """``read_pdf`` plus the number of pages without text (scanned; they are not translated)."""
     try:
         with pdfplumber.open(io.BytesIO(data)) as pdf:
             if len(pdf.pages) > MAX_PDF_PAGES:
                 raise DocumentReadError(f"PDF hat mehr als {MAX_PDF_PAGES} Seiten (Limit)")
             lines = _lines(pdf)
+            pages = len(pdf.pages)
     except DocumentReadError:
         raise
     except Exception as exc:
         raise DocumentReadError("Ungültige oder beschädigte PDF-Datei") from exc
     if not lines:
         raise DocumentReadError("Gescanntes PDF wird (noch) nicht unterstützt")
-    return require_text(_blocks(lines))
+    return require_text(_blocks(lines)), pages - len({ln.page for ln in lines})
 
 
 def _lines(pdf: PDF) -> list[_Line]:
